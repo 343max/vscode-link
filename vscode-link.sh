@@ -78,5 +78,12 @@ fi
 URL="$PROTOCOL://vscode-remote/ssh-remote+$USER@$LINK_HOST$WORKSPACE?windowId=_blank"
 ENCODED="$(printf '%s' "$URL" | base64 | tr -d '\n')"
 
+# Report the URL with the Program Status Protocol (OSC 7501), so a terminal
+# that understands it can open the link itself instead of waiting for a
+# click. Terminals that don't know the sequence ignore it. The id keeps the
+# report away from the root record, which belongs to whatever runs in the
+# terminal.
+printf '\033]7501;state=idle:id=vscode_link:app=vscode_link:msg=%s\033\\' "$ENCODED"
+
 printf '\033]1337;SetUserVar=%s=%s\007' open_url "$ENCODED"
 printf '\033]8;;%s\033\\%s\033]8;;\033\\\n' "$URL" "$URL"
